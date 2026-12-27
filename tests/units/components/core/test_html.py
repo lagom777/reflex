@@ -113,6 +113,14 @@ def test_html_fstring_create(
     assert html._get_all_custom_code() == {}
 
 
+def test_html_accepts_a_state_var_class_name():
+    """A class name from the state is added after the default class name."""
+    html = Html.create("<p>Hello !</p>", class_name=HtmlState.myvar)
+
+    assert "rx-Html" in str(html.class_name)
+    assert str(HtmlState.myvar) in str(html.class_name)
+
+
 def test_html_state_var_create():
     """A bare state var is sanitized by default."""
     html = Html.create(HtmlState.myvar)
