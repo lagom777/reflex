@@ -480,7 +480,7 @@ class CodeBlock(Component, MarkdownComponentMap):
                 props["code_tag_props"] = code_tag_props
 
         if can_copy:
-            code = children[0]
+            code = children[0] if children else props.get("code", "")
             copy_button = (
                 copy_button
                 if copy_button is not None

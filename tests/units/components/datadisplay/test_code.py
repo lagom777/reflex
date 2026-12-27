@@ -11,6 +11,15 @@ def test_default_code_copy_button_has_an_accessible_name():
     )
 
 
+def test_code_block_copies_the_code_prop():
+    """Code given as a prop gets the same copy button as code given as a child."""
+    code = "print('Hello')"
+
+    assert str(CodeBlock.create(code=code, can_copy=True)) == str(
+        CodeBlock.create(code, can_copy=True)
+    )
+
+
 @pytest.mark.parametrize(
     ("theme", "expected"),
     [(Theme.one_light, "oneLight"), (Theme.one_dark, "oneDark")],
