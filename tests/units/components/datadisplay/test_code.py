@@ -11,6 +11,15 @@ def test_default_code_copy_button_has_an_accessible_name():
     )
 
 
+def test_code_block_copies_the_code_prop():
+    """Code given as a prop gets the same copy button as code given as a child."""
+    code = "print('Hello')"
+
+    assert str(CodeBlock.create(code=code, can_copy=True)) == str(
+        CodeBlock.create(code, can_copy=True)
+    )
+
+
 @pytest.mark.parametrize(
     ("theme", "expected"),
     [(Theme.one_light, "oneLight"), (Theme.one_dark, "oneDark")],
@@ -24,6 +33,15 @@ def test_code_light_dark_theme(theme, expected):
 def test_code_block_rejects_string_theme():
     with pytest.raises(TypeError, match=r"CodeBlock\.theme"):
         CodeBlock.create("print('Hello')", theme="one_dark")  # pyright: ignore[reportArgumentType]
+
+
+def test_code_block_leaves_the_given_custom_style_unchanged():
+    """A custom_style dict can be reused for another code block."""
+    custom_style = {"color": "red"}
+
+    CodeBlock.create("x = 1", custom_style=custom_style, can_copy=True, margin="2em")
+
+    assert custom_style == {"color": "red"}
 
 
 def test_code_block_collects_custom_style_state_vars():
