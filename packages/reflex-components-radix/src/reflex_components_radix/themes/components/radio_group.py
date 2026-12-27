@@ -172,12 +172,8 @@ class HighLevelRadioGroup(RadixThemesComponent):
 
         # convert only non-strings to json(JSON.stringify) so quotes are not rendered
         # for string literal types.
-        if isinstance(default_value, str) or (
-            isinstance(default_value, Var) and default_value._var_type is str
-        ):
-            default_value = LiteralVar.create(default_value)
-        else:
-            default_value = LiteralVar.create(default_value).to_string()
+        if not (isinstance(default_value, StringVar) or default_value._var_type is str):
+            default_value = default_value.to_string()
 
         def radio_group_item(value: Var) -> Component:
             item_value = cond(
