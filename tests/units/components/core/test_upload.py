@@ -1130,6 +1130,25 @@ def test_styled_upload_create():
     assert styled_up_comp_4.is_used
 
 
+@pytest.mark.parametrize("component", [Upload, StyledUpload])
+def test_upload_accepts_a_state_var_class_name(component):
+    """A class name from the state is added after the default class name.
+
+    Args:
+        component: The upload component to create.
+    """
+
+    class UploadClassState(State):
+        zone_class: str = "zone"
+
+    zone = component.create(
+        id="foo_id", class_name=UploadClassState.zone_class
+    ).children[0]
+
+    assert "rx-Upload" in str(zone.class_name)
+    assert str(UploadClassState.zone_class) in str(zone.class_name)
+
+
 def test_upload_namespace():
     up_ns = UploadNamespace()
     assert isinstance(up_ns, UploadNamespace)

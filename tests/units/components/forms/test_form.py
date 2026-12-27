@@ -1121,6 +1121,21 @@ def test_textarea_without_features_emits_no_helpers():
     assert AUTO_HEIGHT_JS not in collected
 
 
+def test_form_accepts_a_state_var_class_name():
+    """A class name from the state is added after the class name of the part."""
+
+    class FormClassState(rx.State):
+        form_class: str = "p-4"
+
+    form = Form.create(class_name=FormClassState.form_class)
+
+    class_name = next(
+        prop for prop in form.render()["props"] if prop.startswith("className:")
+    )
+    assert "Root " in class_name
+    assert str(FormClassState.form_class) in class_name
+
+
 def test_form_message_force_match_requires_match():
     """force_match is only rendered when match is set, since Radix ignores it otherwise."""
     props = FormMessage.create("msg", name="field", force_match=True).render()["props"]
