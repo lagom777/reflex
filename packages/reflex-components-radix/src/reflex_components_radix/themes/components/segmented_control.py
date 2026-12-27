@@ -7,9 +7,16 @@ from types import SimpleNamespace
 from typing import Any, ClassVar, Literal, cast
 
 from reflex_base.components.component import Component, field
+from reflex_base.components.tags.iter_tag import _render_fn_params
 from reflex_base.event import EventHandler
-from reflex_base.vars.base import CustomVarOperationReturn, Var, var_operation
-from reflex_base.vars.sequence import ArrayVar, LiteralArrayVar
+from reflex_base.vars.base import (
+    CustomVarOperationReturn,
+    Var,
+    get_unique_variable_name,
+    var_operation,
+)
+from reflex_base.vars.function import ArgsFunctionOperation
+from reflex_base.vars.sequence import ArrayVar, LiteralArrayVar, map_array_operation
 from reflex_components_core.core.breakpoints import Responsive
 from reflex_components_core.core.foreach import Foreach
 
@@ -48,10 +55,16 @@ def _collect_item_values(children: Sequence[Any]) -> ArrayVar | None:
     if len(children) == 1 and isinstance(children[0], Foreach):
         foreach = children[0]
         iterable = cast("ArrayVar", foreach.iterable)
-        return iterable.map(
-            lambda element: (
-                cast("SegmentedControlItem", foreach.render_fn(element)).value
-            )
+        args = [
+            iterable._element_placeholder(),
+            Var(_js_expr=get_unique_variable_name(), _var_type=int).guess_type(),
+        ][: len(_render_fn_params(foreach.render_fn))]
+        item = foreach.render_fn(*args)
+        if not isinstance(item, SegmentedControlItem):
+            return None
+        return map_array_operation(
+            iterable._or_empty(),
+            ArgsFunctionOperation.create([arg._js_expr for arg in args], item.value),
         )
 
     if not all(isinstance(c, SegmentedControlItem) for c in children):

@@ -27,6 +27,25 @@ DEFAULT_ANIMATION_DURATION = 250
 DEFAULT_ANIMATION_EASING = "cubic-bezier(0.87, 0, 0.13, 1)"
 
 
+def _with_class_name(class_name: Any, default: str) -> Any:
+    """Add the class name of an accordion part to the given one.
+
+    Args:
+        class_name: The given class name: a string, a Var or a list of them.
+        default: The class name of the part.
+
+    Returns:
+        The class name with the default in it.
+    """
+    if isinstance(class_name, str):
+        if default in class_name:
+            return class_name
+        return f"{class_name} {default}".strip()
+    if isinstance(class_name, Var):
+        class_name = [class_name]
+    return [*class_name, default]
+
+
 def _inherited_variant_selector(
     variant: Var[LiteralAccordionVariant] | LiteralAccordionVariant,
     *selectors: str,
@@ -234,10 +253,7 @@ class AccordionItem(AccordionComponent):
         # The item requires a value to toggle (use a random unique name if not provided).
         value = props.pop("value", get_uuid_string_var())
 
-        if "AccordionItem" not in (
-            cls_name := props.pop("class_name", "AccordionItem")
-        ):
-            cls_name = f"{cls_name} AccordionItem"
+        cls_name = _with_class_name(props.pop("class_name", ""), "AccordionItem")
 
         color_scheme = props.get("color_scheme")
         variant = props.get("variant")
@@ -324,10 +340,7 @@ class AccordionHeader(AccordionComponent):
         Returns:
             The Accordion header Component.
         """
-        if "AccordionHeader" not in (
-            cls_name := props.pop("class_name", "AccordionHeader")
-        ):
-            cls_name = f"{cls_name} AccordionHeader"
+        cls_name = _with_class_name(props.pop("class_name", ""), "AccordionHeader")
 
         return super().create(*children, class_name=cls_name, **props)
 
@@ -364,10 +377,7 @@ class AccordionTrigger(AccordionComponent):
         Returns:
             The Accordion trigger Component.
         """
-        if "AccordionTrigger" not in (
-            cls_name := props.pop("class_name", "AccordionTrigger")
-        ):
-            cls_name = f"{cls_name} AccordionTrigger"
+        cls_name = _with_class_name(props.pop("class_name", ""), "AccordionTrigger")
 
         return super().create(*children, class_name=cls_name, **props)
 
@@ -426,10 +436,7 @@ class AccordionIcon(Icon):
         Returns:
             The Accordion icon Component.
         """
-        if "AccordionChevron" not in (
-            cls_name := props.pop("class_name", "AccordionChevron")
-        ):
-            cls_name = f"{cls_name} AccordionChevron"
+        cls_name = _with_class_name(props.pop("class_name", ""), "AccordionChevron")
 
         return super().create(tag="chevron_down", class_name=cls_name, **props)
 
@@ -468,10 +475,7 @@ class AccordionContent(AccordionComponent):
         Returns:
             The Accordion content Component.
         """
-        if "AccordionContent" not in (
-            cls_name := props.pop("class_name", "AccordionContent")
-        ):
-            cls_name = f"{cls_name} AccordionContent"
+        cls_name = _with_class_name(props.pop("class_name", ""), "AccordionContent")
 
         return super().create(*children, class_name=cls_name, **props)
 

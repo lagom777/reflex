@@ -447,7 +447,7 @@ class CodeBlock(Component, MarkdownComponentMap):
         from reflex_components_lucide.icon import Icon
 
         # This component handles style in a special prop.
-        custom_style = props.pop("custom_style", {})
+        custom_style = dict(props.pop("custom_style", {}))
         can_copy = props.pop("can_copy", False)
         copy_button = props.pop("copy_button", None)
 
@@ -480,7 +480,7 @@ class CodeBlock(Component, MarkdownComponentMap):
                 props["code_tag_props"] = code_tag_props
 
         if can_copy:
-            code = children[0]
+            code = children[0] if children else props.get("code", "")
             copy_button = (
                 copy_button
                 if copy_button is not None
