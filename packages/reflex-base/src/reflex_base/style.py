@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from typing import Any
 
@@ -338,6 +339,33 @@ def _format_emotion_style_pseudo_selector(key: str) -> str:
     return key
 
 
+def _sort_media_queries(emotion_style: Style, queries: set[str]) -> None:
+    """Order media queries from narrow to wide, because the last match wins in CSS.
+
+    They stay as they are if a width can't be compared, like a CSS variable.
+
+    Args:
+        emotion_style: The style to sort in place.
+        queries: The media queries to sort. Other keys keep their position.
+    """
+    widths = {}
+    for query in emotion_style:
+        if query in queries:
+            match = re.search(r"min-width: (\d*\.?\d+)(px|r?em)?\)$", query)
+            if match is None:
+                return
+            widths[query] = float(match[1]) * (16 if match[2] in {"em", "rem"} else 1)
+    ordered = sorted(widths, key=widths.__getitem__)
+    if ordered == list(widths):
+        return
+    unsorted = dict(emotion_style)
+    next_query = iter(ordered)
+    emotion_style.clear()
+    for key in unsorted:
+        new_key = next(next_query) if key in widths else key
+        emotion_style[new_key] = unsorted[new_key]
+
+
 def format_as_emotion(style_dict: dict[str, Any]) -> Style | None:
     """Convert the style to an emotion-compatible CSS-in-JS dict.
 
@@ -350,6 +378,7 @@ def format_as_emotion(style_dict: dict[str, Any]) -> Style | None:
     var_data = style_dict._var_data if isinstance(style_dict, Style) else None
 
     emotion_style = Style()
+    responsive_queries: set[str] = set()
 
     for orig_key, value in style_dict.items():
         key = _format_emotion_style_pseudo_selector(orig_key)
@@ -374,11 +403,13 @@ def format_as_emotion(style_dict: dict[str, Any]) -> Style | None:
             else:
                 for mq, style_sub_dict in mbps.items():
                     emotion_style.setdefault(mq, {}).update(style_sub_dict)
+                    responsive_queries.add(mq)
         elif isinstance(value, dict):
             # Recursively format nested style dictionaries.
             emotion_style[key] = format_as_emotion(value)
         else:
             emotion_style[key] = value
+    _sort_media_queries(emotion_style, responsive_queries)
     if emotion_style:
         if var_data is not None:
             emotion_style._var_data = VarData.merge(emotion_style._var_data, var_data)

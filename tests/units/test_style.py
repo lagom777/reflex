@@ -459,6 +459,25 @@ def test_style_via_component_with_state(
     compare_dict_of_var(comp._get_style(), expected_get_style)
 
 
+def test_media_queries_are_ordered_by_width():
+    """A wider breakpoint comes later, so that it wins in CSS."""
+    emotion_style = style.format_as_emotion(
+        Style({
+            "width": rx.breakpoints(initial="100%", lg="50%"),
+            "color": "red",
+            "padding": rx.breakpoints(initial="1em", sm="2em", lg="3em"),
+        })
+    )
+
+    assert emotion_style is not None
+    assert list(emotion_style) == [
+        "@media screen and (min-width: 0px)",
+        "@media screen and (min-width: 48em)",
+        "color",
+        "@media screen and (min-width: 80em)",
+    ]
+
+
 def test_evaluate_style_namespaces():
     """Test that namespaces get converted to component create functions."""
     style_dict = {rx.text: {"color": "blue"}}
