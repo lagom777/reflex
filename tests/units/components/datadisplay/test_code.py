@@ -26,6 +26,15 @@ def test_code_block_rejects_string_theme():
         CodeBlock.create("print('Hello')", theme="one_dark")  # pyright: ignore[reportArgumentType]
 
 
+def test_code_block_leaves_the_given_custom_style_unchanged():
+    """A custom_style dict can be reused for another code block."""
+    custom_style = {"color": "red"}
+
+    CodeBlock.create("x = 1", custom_style=custom_style, can_copy=True, margin="2em")
+
+    assert custom_style == {"color": "red"}
+
+
 def test_code_block_collects_custom_style_state_vars():
     class CustomStyleState(rx.State):
         color: str = "red"
